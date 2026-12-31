@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بركر فاير — منيو وطلب مباشر</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --card: #141418;
+      --card-2: #1b1b21;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --text: #f5f3ee;
+      --muted: #a8a49c;
+      --border: rgba(212, 175, 55, 0.22);
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1b1710 0%, var(--bg) 55%);
+      color: var(--text);
+      padding-bottom: 96px;
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 28px 18px 22px;
+      text-align: center;
+      background: rgba(11, 11, 13, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .tab.active, .tab:hover {
+      background: var(--gold);
+      color: #0b0b0d;
+      font-weight: 700;
+      border-color: var(--gold);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .item {
+      background: linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item h3 {
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+
+    .price {
+      color: var(--gold);
+      font-weight: 800;
+      white-space: nowrap;
+      font-size: 0.98rem;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+
+    .btn-add {
+      width: 100%;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--gold);
+      color: #0b0b0d;
+    }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(20, 20, 24, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 30;
+    }
+
+    .cart-summary strong { color: var(--gold); }
+
+    .btn-open-cart {
+      background: var(--gold);
+      color: #0b0b0d;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      color: var(--gold);
+      margin-bottom: 12px;
+      font-size: 1.2rem;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      gap: 8px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-top: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-wa {
+      flex: 1;
+      background: var(--ok);
+      color: #07130b;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-close {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🍔 بركر فاير | FIRE BURGER</div>
+    <p class="subtitle">لحم عراقي طازج • صوصات خاصة • توصيل سريع</p>
+    <div class="tabs" id="tabs"></div>
+  </header>
+
+  <main>
+    <div class="grid" id="menu"></div>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-summary">
+      السلة: <span id="cartCount">0</span> أصناف —
+      المجموع: <strong id="cartTotal">0 د.ع</strong>
+    </div>
+    <button class="btn-open-cart" onclick="toggleCart(true)">إتمام الطلب</button>
+  </div>
+
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal">
+      <h2>سلة الطلبات</h2>
+      <div id="cartItems"></div>
+
+      <div class="field">
+        <label>الاسم</label>
+        <input id="custName" type="text" placeholder="مثال: علي محمد" />
+      </div>
+      <div class="field">
+        <label>المنطقة / العنوان</label>
+        <input id="custAddr" type="text" placeholder="مثال: الكرادة - قرب ساحة..." />
+      </div>
+      <div class="field">
+        <label>ملاحظات إضافية (اختياري)</label>
+        <input id="custNote" type="text" placeholder="بدون بصل، إكسترا صوص..." />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-wa" onclick="sendWhatsApp()">إرسال الطلب عبر واتساب</button>
+        <button class="btn-close" onclick="toggleCart(false)">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // غيّر رقم الواتساب إلى رقم المطعم (بصيغة دولية بدون +)
+    const WHATSAPP_PHONE = "9647700000000";
+
+    const ITEMS = [
+      { id: 1, cat: "بركر", name: "سموكي دبل بركر", price: 11500, desc: "قطعتان لحم مشوي، جبن شيدر مدخن، بصل مكرمل، صوص فاير." },
+      { id: 2, cat: "بركر", name: "ترافل ماشروم بركر", price: 12500, desc: "لحم بقري، فطر طازج، صوص الترافل، جبن سويسري." },
+      { id: 3, cat: "بركر", name: "كلاسيك كرسبي تشكن", price: 9500, desc: "صدر دجاج مقرمش، خس، مخلل، صوص ثوم خاص." },
+      { id: 4, cat: "إضافات", name: "فرايز بالجبن والهالبينو", price: 5500, desc: "بطاطا مقرمشة مغطاة بصوص الجبن الساخن." },
+      { id: 5, cat: "إضافات", name: "حلقات بصل مقرمشة", price: 5000, desc: "8 قطع مقرمشة مع صوص رانش." },
+      { id: 6, cat: "مشروبات", name: "موهيتو ليمون ونعناع", price: 4000, desc: "منعش ومثلج." }
+    ];
+
+    const CATEGORIES = ["الكل", "بركر", "إضافات", "مشروبات"];
+    let activeCat = "الكل";
+    const cart = {};
+
+    const fmt = (n) => n.toLocaleString("ar-IQ") + " د.ع";
+
+    function renderTabs() {
+      const el = document.getElementById("tabs");
+      el.innerHTML = CATEGORIES.map(c =>
+        `<button class="tab ${c === activeCat ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderTabs();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const list = activeCat === "الكل" ? ITEMS : ITEMS.filter(i => i.cat === activeCat);
+      document.getElementById("menu").innerHTML = list.map(item => `
+        <div class="item">
+          <div>
+            <div class="item-top">
+              <h3>${item.name}</h3>
+              <span class="price">${fmt(item.price)}</span>
+            </div>
+            <p class="desc">${item.desc}</p>
+          </div>
+          <button class="btn-add" onclick="addItem(${item.id})">+ أضف إلى السلة</button>
+        </div>
+      `).join("");
+    }
+
+    function addItem(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartUI();
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      let count = 0, total = 0, rows = "";
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = ITEMS.find(i => i.id === Number(id));
+        if (!item) continue;
+        count += qty;
+        total += item.price * qty;
+        rows += `
+          <div class="cart-row">
+            <div>
+              <div><strong>${item.name}</strong></div>
+              <small style="color:var(--muted)">${fmt(item.price * qty)}</small>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+              <span>${qty}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = fmt(total);
+      document.getElementById("cartItems").innerHTML = rows || `<p style="color:var(--muted)">السلة فارغة حالياً.</p>`;
+    }
+
+    function toggleCart(open) {
+      document.getElementById("cartModal").classList.toggle("open", open);
+    }
+
+    function sendWhatsApp() {
+      const entries = Object.entries(cart);
+      if (!entries.length) return alert("أضف صنفاً واحداً على الأقل للسلة.");
+
+      const name = document.getElementById("custName").value.trim() || "غير مذكور";
+      const addr = document.getElementById("custAddr").value.trim() || "غير مذكور";
+      const note = document.getElementById("custNote").value.trim();
+
+      let total = 0;
+      const lines = entries.map(([id, qty]) => {
+        const item = ITEMS.find(i => i.id === Number(id));
+        total += item.price * qty;
+        return `• ${item.name} × ${qty} (${fmt(item.price * qty)})`;
+      });
+
+      const msg = [
+        "طلب جديد — بركر فاير",
+        ...lines,
+        `المجموع: ${fmt(total)}`,
+        `الاسم: ${name}`,
+        `العنوان: ${addr}`,
+        note ? `ملاحظات: ${note}` : ""
+      ].filter(Boolean).join("\n");
+
+      const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    renderTabs();
+    renderMenu();
+    updateCartUI();
+  </script>
+</body>
+</html>
