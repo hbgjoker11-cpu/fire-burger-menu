@@ -15,6 +15,7 @@
       --muted: #a8a49c;
       --border: rgba(212, 175, 55, 0.22);
       --ok: #22c55e;
+      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,13 +29,21 @@
 
     header {
       border-bottom: 1px solid var(--border);
-      padding: 28px 18px 22px;
+      padding: 22px 18px 18px;
       text-align: center;
-      background: rgba(11, 11, 13, 0.85);
+      background: rgba(11, 11, 13, 0.88);
       backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
       z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -45,6 +54,17 @@
       font-weight: 800;
       letter-spacing: 0.5px;
       color: var(--gold);
+    }
+
+    .btn-admin {
+      background: var(--card);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
 
     .subtitle {
@@ -85,6 +105,13 @@
       padding: 0 16px;
     }
 
+    .status-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -100,6 +127,10 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
+    }
+
+    .item.unavailable {
+      opacity: 0.55;
     }
 
     .item-img {
@@ -150,9 +181,14 @@
       transition: 0.2s;
     }
 
-    .btn-add:hover {
+    .btn-add:hover:not(:disabled) {
       background: var(--gold);
       color: #0b0b0d;
+    }
+
+    .btn-add:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .cart-bar {
@@ -200,7 +236,7 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       padding: 20px;
       max-height: 90vh;
       overflow-y: auto;
@@ -212,13 +248,14 @@
       font-size: 1.2rem;
     }
 
-    .cart-row {
+    .cart-row, .admin-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
       border-bottom: 1px solid rgba(255,255,255,0.08);
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .qty-controls {
@@ -227,25 +264,33 @@
       gap: 6px;
     }
 
-    .qty-btn {
-      width: 28px;
+    .qty-btn, .mini-btn {
+      min-width: 28px;
       height: 28px;
+      padding: 0 8px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card-2);
       color: var(--text);
       cursor: pointer;
       font-weight: 700;
+      font-size: 0.82rem;
     }
 
-    .field { margin-top: 12px; }
+    .mini-btn.danger {
+      border-color: var(--danger);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .field { margin-top: 10px; }
     .field label {
       display: block;
       font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 4px;
     }
-    .field input {
+    .field input, .field select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -254,10 +299,18 @@
       color: var(--text);
     }
 
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     .modal-actions {
       display: flex;
       gap: 10px;
       margin-top: 16px;
+      flex-wrap: wrap;
     }
 
     .btn-wa {
@@ -271,11 +324,21 @@
       cursor: pointer;
     }
 
+    .btn-gold-sm {
+      background: var(--gold);
+      color: #0b0b0d;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .btn-close {
       background: transparent;
       color: var(--muted);
       border: 1px solid rgba(255,255,255,0.16);
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 12px;
       cursor: pointer;
     }
@@ -283,12 +346,16 @@
 </head>
 <body>
   <header>
-    <div class="brand">🍔 بركر فاير | FIRE BURGER</div>
+    <div class="header-top">
+      <div class="brand">🍔 بركر فاير | FIRE BURGER</div>
+      <button class="btn-admin" onclick="toggleAdmin(true)">الإدارة</button>
+    </div>
     <p class="subtitle">لحم عراقي طازج • صوصات خاصة • توصيل سريع</p>
     <div class="tabs" id="tabs"></div>
   </header>
 
   <main>
+    <div class="status-note" id="syncStatus">جاري تحميل المنيو من الشيت...</div>
     <div class="grid" id="menu"></div>
   </main>
 
@@ -300,6 +367,7 @@
     <button class="btn-open-cart" onclick="toggleCart(true)">إتمام الطلب</button>
   </div>
 
+  <!-- سلة الطلبات -->
   <div class="modal-backdrop" id="cartModal">
     <div class="modal">
       <h2>سلة الطلبات</h2>
@@ -325,27 +393,107 @@
     </div>
   </div>
 
+  <!-- لوحة الإدارة -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <h2>لوحة إدارة المنيو</h2>
+
+      <div id="pinBox">
+        <div class="field">
+          <label>رمز PIN</label>
+          <input id="adminPinInput" type="password" placeholder="أدخل الرمز (مثال: 2026)" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-gold-sm" onclick="unlockAdmin()">دخول</button>
+          <button class="btn-close" onclick="toggleAdmin(false)">إغلاق</button>
+        </div>
+      </div>
+
+      <div id="adminBody" style="display:none">
+        <div class="form-grid">
+          <input id="admName" type="text" placeholder="اسم الصنف" />
+          <select id="admCat">
+            <option value="بركر">بركر</option>
+            <option value="إضافات">إضافات</option>
+            <option value="مشروبات">مشروبات</option>
+          </select>
+          <input id="admPrice" type="number" placeholder="السعر" />
+          <input id="admImg" type="text" placeholder="اسم الصورة (اختياري)" />
+        </div>
+        <div class="field">
+          <input id="admDesc" type="text" placeholder="الوصف" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-gold-sm" onclick="addAdminItem()">إضافة صنف</button>
+          <button class="btn-wa" onclick="syncToSheet()">حفظ ومزامنة مع الشيت</button>
+          <button class="btn-close" onclick="toggleAdmin(false)">إغلاق</button>
+        </div>
+        <div id="adminList" style="margin-top:14px"></div>
+        <div class="status-note" id="adminMsg" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const WHATSAPP_PHONE = "9647700000000";
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbymjhO6-xHCGRK769m8HpMSF7OLvurXl7imBbKY7zZCz4Rczv4gk5VAk9anG_ZLYR0v/exec";
 
-    const ITEMS = [
-      { id: 1, cat: "بركر", name: "سموكي دبل بركر", price: 11500, img: "571fff618531d22fa694c1e419b309f6.jpg", desc: "قطعتان لحم مشوي، جبن شيدر مدخن، بصل مكرمل، صوص فاير." },
-      { id: 2, cat: "بركر", name: "ترافل ماشروم بركر", price: 12500, img: "451e47407ab0eb0723c49131e9706f8a.jpg", desc: "لحم بقري، فطر طازج، صوص الترافل، جبن سويسري." },
-      { id: 3, cat: "بركر", name: "كلاسيك كرسبي تشكن", price: 9500, img: "1ae95bbe8fe532a304bd8622e24d698c.jpg", desc: "صدر دجاج مقرمش، خس، مخلل، صوص ثوم خاص." },
-      { id: 4, cat: "إضافات", name: "فرايز بالجبن والهالبينو", price: 5500, img: "", desc: "بطاطا مقرمشة مغطاة بصوص الجبن الساخن." },
-      { id: 5, cat: "إضافات", name: "حلقات بصل مقرمشة", price: 5000, img: "", desc: "8 قطع مقرمشة مع صوص رانش." },
-      { id: 6, cat: "مشروبات", name: "موهيتو ليمون ونعناع", price: 4000, img: "", desc: "منعش ومثلج." }
+    const FALLBACK_ITEMS = [
+      { id: 1, category: "بركر", name: "سموكي دبل بركر", price: 11500, image_url: "571fff618531d22fa694c1e419b309f6.jpg", description: "قطعتان لحم مشوي، جبن شيدر مدخن، بصل مكرمل، صوص فاير.", is_available: true },
+      { id: 2, category: "بركر", name: "ترافل ماشروم بركر", price: 12500, image_url: "451e47407ab0eb0723c49131e9706f8a.jpg", description: "لحم بقري، فطر طازج، صوص الترافل، جبن سويسري.", is_available: true },
+      { id: 3, category: "بركر", name: "كلاسيك كرسبي تشكن", price: 9500, image_url: "1ae95bbe8fe532a304bd8622e24d698c.jpg", description: "صدر دجاج مقرمش، خس، مخلل، صوص ثوم خاص.", is_available: true },
+      { id: 4, category: "إضافات", name: "فرايز بالجبن والهالبينو", price: 5500, image_url: "", description: "بطاطا مقرمشة مغطاة بصوص الجبن الساخن.", is_available: true },
+      { id: 5, category: "إضافات", name: "حلقات بصل مقرمشة", price: 5000, image_url: "", description: "8 قطع مقرمشة مع صوص رانش.", is_available: true },
+      { id: 6, category: "مشروبات", name: "موهيتو ليمون ونعناع", price: 4000, image_url: "", description: "منعش ومثلج.", is_available: true }
     ];
 
-    const CATEGORIES = ["الكل", "بركر", "إضافات", "مشروبات"];
+    let items = [...FALLBACK_ITEMS];
     let activeCat = "الكل";
+    let adminPin = "";
     const cart = {};
 
-    const fmt = (n) => n.toLocaleString("ar-IQ") + " د.ع";
+    const fmt = (n) => Number(n || 0).toLocaleString("ar-IQ") + " د.ع";
+
+    async function fetchRemoteMenu() {
+      const statusEl = document.getElementById("syncStatus");
+      try {
+        const res = await fetch(`${SHEET_API_URL}?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.items) && data.items.length) {
+          items = data.items.map((it, idx) => ({
+            id: Number(it.id) || (idx + 1),
+            category: String(it.category || "بركر").trim(),
+            name: String(it.name || "").trim(),
+            price: Number(it.price) || 0,
+            image_url: String(it.image_url || "").trim(),
+            description: String(it.description || "").trim(),
+            is_available: it.is_available !== false
+          }));
+          statusEl.textContent = "متصل بـ Google Sheets — الأسعار محدثة مباشرة";
+        } else {
+          statusEl.textContent = "تعذر قراءة الشيت — يتم عرض النسخة الاحتياطية";
+        }
+      } catch (err) {
+        statusEl.textContent = "وضع احتياطي (تعذر الاتصال بالشيت حالياً)";
+      }
+      renderTabs();
+      renderMenu();
+      renderAdminList();
+    }
+
+    async function pushRemoteMenu(nextItems, pin) {
+      const res = await fetch(SHEET_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ pin: String(pin || "").trim(), items: nextItems })
+      });
+      return await res.json();
+    }
 
     function renderTabs() {
-      document.getElementById("tabs").innerHTML = CATEGORIES.map(c =>
-        `<button class="tab ${c === activeCat ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+      const cats = ["الكل", ...new Set(items.map(i => i.category).filter(Boolean))];
+      document.getElementById("tabs").innerHTML = cats.map(c =>
+        `<button class="tab ${c === activeCat ? "active" : ""}" onclick="setCat('${c.replace(/'/g, "\\'")}')">${c}</button>`
       ).join("");
     }
 
@@ -356,23 +504,27 @@
     }
 
     function renderMenu() {
-      const list = activeCat === "الكل" ? ITEMS : ITEMS.filter(i => i.cat === activeCat);
+      const list = activeCat === "الكل" ? items : items.filter(i => i.category === activeCat);
       document.getElementById("menu").innerHTML = list.map(item => `
-        <div class="item">
+        <div class="item ${item.is_available ? "" : "unavailable"}">
           <div>
-            ${item.img ? `<img class="item-img" src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">` : ""}
+            ${item.image_url ? `<img class="item-img" src="${item.image_url}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">` : ""}
             <div class="item-top">
               <h3>${item.name}</h3>
               <span class="price">${fmt(item.price)}</span>
             </div>
-            <p class="desc">${item.desc}</p>
+            <p class="desc">${item.description}</p>
           </div>
-          <button class="btn-add" onclick="addItem(${item.id})">+ أضف إلى السلة</button>
+          <button class="btn-add" ${item.is_available ? "" : "disabled"} onclick="addItem(${item.id})">
+            ${item.is_available ? "+ أضف إلى السلة" : "غير متوفر حالياً"}
+          </button>
         </div>
       `).join("");
     }
 
     function addItem(id) {
+      const item = items.find(i => Number(i.id) === Number(id));
+      if (!item || !item.is_available) return;
       cart[id] = (cart[id] || 0) + 1;
       updateCartUI();
     }
@@ -386,7 +538,7 @@
     function updateCartUI() {
       let count = 0, total = 0, rows = "";
       for (const [id, qty] of Object.entries(cart)) {
-        const item = ITEMS.find(i => i.id === Number(id));
+        const item = items.find(i => Number(i.id) === Number(id));
         if (!item) continue;
         count += qty;
         total += item.price * qty;
@@ -413,6 +565,99 @@
       document.getElementById("cartModal").classList.toggle("open", open);
     }
 
+    function toggleAdmin(open) {
+      document.getElementById("adminModal").classList.toggle("open", open);
+    }
+
+    function unlockAdmin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (!pin) return alert("أدخل رمز PIN.");
+      adminPin = pin;
+      document.getElementById("pinBox").style.display = "none";
+      document.getElementById("adminBody").style.display = "block";
+      renderAdminList();
+    }
+
+    function renderAdminList() {
+      const el = document.getElementById("adminList");
+      if (!el) return;
+      el.innerHTML = items.map((it, idx) => `
+        <div class="admin-row">
+          <div>
+            <strong>${it.name}</strong>
+            <div style="font-size:0.8rem;color:var(--muted)">${it.category} • ${fmt(it.price)} • ${it.is_available ? "متوفر" : "متوقف"}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="mini-btn" onclick="editAdminPrice(${idx})">السعر</button>
+            <button class="mini-btn" onclick="toggleAdminAvail(${idx})">${it.is_available ? "إيقاف" : "تفعيل"}</button>
+            <button class="mini-btn danger" onclick="deleteAdminItem(${idx})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addAdminItem() {
+      const name = document.getElementById("admName").value.trim();
+      if (!name) return alert("اكتب اسم الصنف.");
+      const nextId = items.reduce((m, i) => Math.max(m, Number(i.id) || 0), 0) + 1;
+      items.push({
+        id: nextId,
+        category: document.getElementById("admCat").value,
+        name,
+        price: Number(document.getElementById("admPrice").value) || 0,
+        image_url: document.getElementById("admImg").value.trim(),
+        description: document.getElementById("admDesc").value.trim(),
+        is_available: true
+      });
+      document.getElementById("admName").value = "";
+      document.getElementById("admPrice").value = "";
+      document.getElementById("admImg").value = "";
+      document.getElementById("admDesc").value = "";
+      renderTabs();
+      renderMenu();
+      renderAdminList();
+      document.getElementById("adminMsg").textContent = "تمت الإضافة محلياً — اضغط «حفظ ومزامنة مع الشيت» لتثبيتها.";
+    }
+
+    function editAdminPrice(idx) {
+      const val = prompt("السعر الجديد:", items[idx].price);
+      if (val === null) return;
+      items[idx].price = Number(val) || 0;
+      renderMenu();
+      renderAdminList();
+      updateCartUI();
+    }
+
+    function toggleAdminAvail(idx) {
+      items[idx].is_available = !items[idx].is_available;
+      renderMenu();
+      renderAdminList();
+    }
+
+    function deleteAdminItem(idx) {
+      items.splice(idx, 1);
+      renderTabs();
+      renderMenu();
+      renderAdminList();
+      updateCartUI();
+    }
+
+    async function syncToSheet() {
+      const msg = document.getElementById("adminMsg");
+      msg.textContent = "جاري الحفظ في Google Sheets...";
+      try {
+        const out = await pushRemoteMenu(items, adminPin);
+        if (out && out.ok) {
+          msg.textContent = `تمت المزامنة بنجاح (${out.count ?? items.length} صنف).`;
+          await fetchRemoteMenu();
+        } else {
+          msg.textContent = `فشل الحفظ: ${out && out.error ? out.error : "تحقق من رمز PIN"}`;
+        }
+      } catch (err) {
+        msg.textContent = `خطأ أثناء الاتصال: ${err.message}`;
+      }
+    }
+
     function sendWhatsApp() {
       const entries = Object.entries(cart);
       if (!entries.length) return alert("أضف صنفاً واحداً على الأقل للسلة.");
@@ -423,10 +668,11 @@
 
       let total = 0;
       const lines = entries.map(([id, qty]) => {
-        const item = ITEMS.find(i => i.id === Number(id));
+        const item = items.find(i => i.id === Number(id));
+        if (!item) return null;
         total += item.price * qty;
         return `• ${item.name} × ${qty} (${fmt(item.price * qty)})`;
-      });
+      }).filter(Boolean);
 
       const msg = [
         "طلب جديد — بركر فاير",
@@ -444,7 +690,7 @@
     renderTabs();
     renderMenu();
     updateCartUI();
+    fetchRemoteMenu();
   </script>
 </body>
 </html>
-
